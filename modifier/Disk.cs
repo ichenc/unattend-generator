@@ -32,7 +32,7 @@ public class GeneratedTargetDiskSettings : ITargetDiskSettings
   {
     if (minSizeGiB != null && maxSizeGiB != null && minSizeGiB > maxSizeGiB)
     {
-      throw new ConfigurationException($"Value of '{nameof(minSizeGiB)}' ({minSizeGiB}) must be less than or equal to value of '{nameof(maxSizeGiB)}' ({maxSizeGiB}).");
+      throw new ConfigurationException($"'{nameof(minSizeGiB)}' 的值（{minSizeGiB}）不能大于 '{nameof(maxSizeGiB)}' 的值（{maxSizeGiB}）。");
     }
 
     MinSizeGiB = minSizeGiB;
@@ -141,7 +141,7 @@ static class DriveLetters
 }
 
 /// <summary>
-/// A file that is created from within the pe.cmd script.
+/// 由 pe.cmd 脚本内部创建的文件。
 /// </summary>
 record class EmbeddedScript(
   string Path,
@@ -164,7 +164,7 @@ class DiskModifier(ModifierContext context) : Modifier(context)
         string forbidden = Configuration.Components.Where(c => c.Key.Pass == Pass.windowsPE).Select(c => $"‘{c.Key.Component}’").JoinString(", ");
         if (forbidden.Length != 0)
         {
-          throw new ConfigurationException($"Cannot create .cmd script with custom components ({forbidden}) for the ‘windowsPE’ pass. To load drivers in the PE stage, add them to the ‘$WinPEDriver$’ folder or use a custom script to run the ‘drvload.exe’ command.");
+          throw new ConfigurationException($"无法为 'windowsPE' 阶段生成包含自定义组件（{forbidden}）的 .cmd 脚本。若要在 PE 阶段加载驱动，请将驱动放入 '$WinPEDriver$' 文件夹，或使用自定义脚本运行 'drvload.exe' 命令。");
         }
       }
 
@@ -201,7 +201,7 @@ class DiskModifier(ModifierContext context) : Modifier(context)
   }
 
   /// <summary>
-  /// Creates the .cmd script that handles the PE stage of Windows Setup instead of setup.exe.
+  /// 生成 .cmd 脚本，用其替代 setup.exe 来处理 Windows 安装程序的 PE 阶段。
   /// </summary>
   private void WritePeScript(IEnumerable<string> lines)
   {
@@ -520,7 +520,7 @@ class DiskModifier(ModifierContext context) : Modifier(context)
           Regex regex = new(@$"^\s*ASSIGN\s+LETTER((\s+)|(\s*=\s*))(({letter})|(""{letter}""))\s*$", RegexOptions.IgnoreCase);
           if (!lines.Any(regex.IsMatch))
           {
-            throw new ConfigurationException($"Your diskpart script must contain a line such as ‘ASSIGN LETTER={letter}’ to assign the drive letter ‘{letter}:’ to the {purpose} partition.");
+            throw new ConfigurationException($"你的 diskpart 脚本必须包含类似 'ASSIGN LETTER={letter}' 的行，以便为 {purpose} 分区分配盘符 '{letter}:'。");
           }
         }
         CheckDriveLetterAssignment(DriveLetters.Windows, "Windows");
@@ -677,7 +677,7 @@ class DiskModifier(ModifierContext context) : Modifier(context)
               DeleteWinRE();
               break;
             case RecoveryMode.Partition:
-              // Nothing to do – Windows will automatically install RE on the recovery partition
+              // 无需处理 —— Windows 会自动在恢复分区中安装 WinRE
               break;
             default:
               throw new NotSupportedException();

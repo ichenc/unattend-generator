@@ -25,7 +25,7 @@ class OrderModifier(ModifierContext context) : Modifier(context)
       {
         if (child.SelectNodesOrEmpty("u:Order", NamespaceManager).Any())
         {
-          throw new Exception($"'{child.OuterXml}' already contains an <Order> element.");
+          throw new Exception($"'{child.OuterXml}' 已经包含 <Order> 元素。");
         }
 
         var order = Document.CreateElement("Order", NamespaceManager.LookupNamespace("u"));

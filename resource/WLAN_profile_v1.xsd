@@ -4,7 +4,7 @@
     xmlns:xs="http://www.w3.org/2001/XMLSchema"
     elementFormDefault="qualified">
 
-  <!-- type definition section -->
+  <!-- 类型定义部分 -->
   <xs:simpleType name="nameType">
     <xs:restriction base="xs:string">
       <xs:minLength value="1" />
@@ -15,11 +15,11 @@
   <xs:element name="WLANProfile">
     <xs:complexType>
       <xs:sequence>
-        <!-- Profile name is required. -->
+        <!-- 配置文件名称为必填项。 -->
         <xs:element name="name" type="nameType" />
 
-        <!-- WLAN network settings -->
-        <!-- SSID's and connectionType are required. -->
+        <!-- WLAN 网络设置 -->
+        <!-- SSID 和 connectionType 为必填项。 -->
         <xs:element name="SSIDConfig" maxOccurs="256">
           <xs:complexType>
             <xs:sequence>
@@ -29,12 +29,12 @@
                   The v2 namespace also supports SSID prefixes.
                 </xs:documentation>
               </xs:annotation>
-              <!-- In this version, only one <SSID> is supported from UI -->
+              <!-- 此版本中，界面仅支持一个 <SSID> -->
               <xs:element name="SSID" maxOccurs="256">
                 <xs:complexType>
                   <xs:sequence>
-                    <!-- Either Hex or named SSID must be present. -->
-                    <!-- Hex SSID takes precedence over named SSID. -->
+                    <!-- 十六进制 SSID 或命名 SSID 必须提供其一。 -->
+                    <!-- 十六进制 SSID 优先于命名 SSID。 -->
                     <xs:element name="hex" minOccurs="0">
                       <xs:simpleType>
                         <xs:restriction base="xs:hexBinary">
@@ -53,32 +53,31 @@
                       </xs:simpleType>
                     </xs:element>
 
-                    <!-- extension point for other namespaces -->
+                    <!-- 供其他命名空间使用的扩展点 -->
                     <xs:any namespace="##other" processContents="lax" minOccurs="0" maxOccurs="unbounded" />
                   </xs:sequence>
                 </xs:complexType>
               </xs:element>
 
               <!--
-                  Flag to indicate whether SSIDs within the same SSIDConfig group will be
-                  broadcasted or not. Default value is "false"
+                  标记是否广播同一 SSIDConfig 组内的 SSID。默认值为 "false"
               -->
               <xs:element name="nonBroadcast" type="xs:boolean" minOccurs="0" />
 
-              <!-- SSID and SSIDPrefix elements from v2 namespace can be set here.
+              <!-- 可在此处设置 v2 命名空间中的 SSID 和 SSIDPrefix 元素。
               <xs:element name="SSID" minOccurance="0" maxOccurance="10000"
                 namespace="http://www.microsoft.com/networking/WLAN/profile/v2"/>
               <xs:element name="SSIDPrefix" minOccurance="0" maxOccurance="32"
                 namespace="http://www.microsoft.com/networking/WLAN/profile/v2"/>
               -->
 
-              <!-- extension point for other namespaces -->
+              <!-- 供其他命名空间使用的扩展点 -->
               <xs:any namespace="##other" processContents="lax" minOccurs="0" maxOccurs="unbounded" />
             </xs:sequence>
           </xs:complexType>
         </xs:element>
 
-        <!-- Hotspot2.0 is optional. -->
+        <!-- Hotspot2.0 为可选项。 -->
         <xs:element name="Hotspot2" minOccurs="0">
          <xs:complexType>
            <xs:sequence>
@@ -150,8 +149,8 @@
         </xs:element>
 
         <!--
-            Specify connection mode when a network is in range
-            Default value = "auto"
+            指定网络在信号范围内时的连接模式
+            默认值 = "auto"
         -->
         <xs:element name="connectionMode" minOccurs="0">
           <xs:simpleType>
@@ -163,12 +162,12 @@
         </xs:element>
 
         <!--
-            Flag to determine roaming behavior when a more preferred network is in range
-            Default value = "true"
+            标记当存在优先级更高的网络时的漫游行为
+            默认值 = "true"
         -->
         <xs:element name="autoSwitch" type="xs:boolean" minOccurs="0" />
 
-        <!-- wireless LAN MSM settings -->
+        <!-- 无线 LAN MSM 设置 -->
         <xs:element name="MSM" minOccurs="0">
           <xs:complexType>
             <xs:sequence>
@@ -181,7 +180,7 @@
                           <xs:enumeration value="a"  />
                           <xs:enumeration value="b"  />
                           <xs:enumeration value="g"  />
-                          <!-- this value is reserved for future use -->
+                          <!-- 此值保留供将来使用 -->
                           <xs:enumeration value="n"  />
                           <xs:enumeration value="ac" />
                           <xs:enumeration value="ax" />
@@ -189,21 +188,21 @@
                       </xs:simpleType>
                     </xs:element>
 
-                    <!-- extension point for other namespaces -->
+                    <!-- 供其他命名空间使用的扩展点 -->
                     <xs:any namespace="##other" processContents="lax" minOccurs="0" maxOccurs="unbounded" />
                   </xs:sequence>
                 </xs:complexType>
               </xs:element>
 
-              <!-- security settings -->
+              <!-- 安全设置 -->
               <xs:element name="security" minOccurs="0">
                 <xs:complexType>
                   <xs:sequence>
-                    <!-- AuthEncryptions is required except for when IHV extensibility uses 1X. -->
+                    <!-- 除 IHV 扩展使用 1X 的情况外，AuthEncryptions 为必填项。 -->
                     <xs:element name="authEncryption" minOccurs="0">
                       <xs:complexType>
                         <xs:sequence>
-                          <!-- valid authentication methods -->
+                          <!-- 有效的身份验证方式 -->
                           <xs:element name="authentication">
                             <xs:simpleType>
                               <xs:restriction base="xs:string">
@@ -220,7 +219,7 @@
                             </xs:simpleType>
                           </xs:element>
 
-                          <!-- valid encryption methods -->
+                          <!-- 有效的加密方式 -->
                           <xs:element name="encryption">
                             <xs:simpleType>
                               <xs:restriction base="xs:string">
@@ -233,23 +232,23 @@
                             </xs:simpleType>
                           </xs:element>
 
-                          <!-- flag indicating use of 802.1X -->
+                          <!-- 标记是否使用 802.1X -->
                           <xs:element name="useOneX" type="xs:boolean" minOccurs="0" />
 
-                          <!-- flag indicating FIPS mode (v2 namespace) -->
+                          <!-- 标记是否启用 FIPS 模式（v2 命名空间） -->
                           <!--
                           <xs:element name="FIPSMode" type="xs:boolean" minOccurs="0"
                             namespace = "http://www.microsoft.com/networking/WLAN/profile/v2"/>
                           -->
 
-                          <!-- extension point for other namespaces -->
+                          <!-- 供其他命名空间使用的扩展点 -->
                           <xs:any namespace="##other" processContents="lax" minOccurs="0" maxOccurs="unbounded" />
                         </xs:sequence>
                       </xs:complexType>
                     </xs:element>
 
-                    <!-- Optional MSM security settings. -->
-                    <!-- there is no default value for shareKey if absent -->
+                    <!-- 可选的 MSM 安全设置。 -->
+                    <!-- 若未提供 shareKey，则没有默认值 -->
                     <xs:element name="sharedKey" minOccurs="0">
                       <xs:complexType>
                         <xs:sequence>
@@ -264,13 +263,13 @@
                           <xs:element name="protected" type="xs:boolean" />
                           <xs:element name="keyMaterial" type="xs:string" />
 
-                          <!-- extension point for other namespaces -->
+                          <!-- 供其他命名空间使用的扩展点 -->
                           <xs:any namespace="##other" processContents="lax" minOccurs="0" maxOccurs="unbounded" />
                         </xs:sequence>
                       </xs:complexType>
                     </xs:element>
 
-                    <!-- the default value is 0 when the shared key is present -->
+                    <!-- 提供共享密钥时默认值为 0 -->
                     <xs:element name="keyIndex" minOccurs="0">
                       <xs:simpleType>
                         <xs:restriction base="xs:integer">
@@ -281,8 +280,8 @@
                     </xs:element>
 
                     <!--
-                        For WPA2 or WPA3, the default value is "enabled"
-                        for all others, the default value is "disabled"
+                        WPA2 或 WPA3 的默认值为 "enabled"
+                        其他情况的默认值为 "disabled"
                     -->
                     <xs:element name="PMKCacheMode" minOccurs="0">
                       <xs:simpleType>
@@ -293,7 +292,7 @@
                       </xs:simpleType>
                     </xs:element>
 
-                    <!-- the default value is 720 minutes -->
+                    <!-- 默认值为 720 分钟 -->
                     <xs:element name="PMKCacheTTL" minOccurs="0">
                       <xs:simpleType>
                         <xs:restriction base="xs:integer">
@@ -303,7 +302,7 @@
                       </xs:simpleType>
                     </xs:element>
 
-                    <!-- the default value is 128 entries -->
+                    <!-- 默认值为 128 条 -->
                     <xs:element name="PMKCacheSize" minOccurs="0">
                       <xs:simpleType>
                         <xs:restriction base="xs:integer">
@@ -313,7 +312,7 @@
                       </xs:simpleType>
                     </xs:element>
 
-                    <!-- the default value is "disabled" -->
+                    <!-- 默认值为 "disabled" -->
                     <xs:element name="preAuthMode" minOccurs="0">
                       <xs:simpleType>
                         <xs:restriction base="xs:string">
@@ -323,7 +322,7 @@
                       </xs:simpleType>
                     </xs:element>
 
-                    <!-- the default value is 3 times -->
+                    <!-- 默认值为 3 次 -->
                     <xs:element name="preAuthThrottle" minOccurs="0">
                       <xs:simpleType>
                         <xs:restriction base="xs:integer">
@@ -333,27 +332,26 @@
                       </xs:simpleType>
                     </xs:element>
 
-                    <!-- extension point for other namespaces -->
-                    <!-- this is also the insertion point for OneX namespace -->
+                    <!-- 供其他命名空间使用的扩展点 -->
+                    <!-- 此处也是 OneX 命名空间的插入点 -->
                     <xs:any namespace="##other" processContents="lax" minOccurs="0" maxOccurs="unbounded" />
                   </xs:sequence>
                 </xs:complexType>
               </xs:element>
 
-              <!-- extension point for other namespaces -->
+              <!-- 供其他命名空间使用的扩展点 -->
               <xs:any namespace="##other" processContents="lax" minOccurs="0" maxOccurs="unbounded" />
             </xs:sequence>
           </xs:complexType>
         </xs:element>
 
-        <!-- IHV specific settings -->
+        <!-- IHV 厂商专有设置 -->
         <xs:element name="IHV" minOccurs="0">
           <xs:complexType>
             <xs:sequence>
               <!--
-                  OUI info of the IHV. Required. First three (3) bytes represented by eight (6)
-                  hex chars (0-9, A-F)indicates the OUI, the 4th byte represented by two (2) hex
-                  chars (0-9, A-F) indicates the type of the OUI.
+                  IHV 的 OUI 信息，必填。前 3 个字节用 6 个十六进制字符（0-9、A-F）表示 OUI，
+                  第 4 个字节用 2 个十六进制字符（0-9、A-F）表示 OUI 类型。
               -->
               <xs:element name="OUIHeader">
                 <xs:complexType>
@@ -373,43 +371,43 @@
                       </xs:simpleType>
                     </xs:element>
 
-                    <!-- extension point for other namespaces -->
+                    <!-- 供其他命名空间使用的扩展点 -->
                     <xs:any namespace="##other" processContents="lax" minOccurs="0" maxOccurs="unbounded" />
                   </xs:sequence>
                 </xs:complexType>
               </xs:element>
 
-              <!-- Either <connectivity> or <security> must be present -->
-              <!-- IHV specific connectivity settings -->
+              <!-- <connectivity> 或 <security> 必须提供其一 -->
+              <!-- IHV 专有连接设置 -->
               <xs:element name="connectivity" minOccurs="0">
                 <xs:complexType>
                   <xs:sequence>
-                    <!-- Must be a single top-level element -->
+                    <!-- 必须为单个顶层元素 -->
                     <xs:any namespace="##other" processContents="lax" />
                   </xs:sequence>
                 </xs:complexType>
               </xs:element>
 
-              <!-- IHV specific security settings -->
+              <!-- IHV 专有安全设置 -->
               <xs:element name="security" minOccurs="0">
                 <xs:complexType>
                   <xs:sequence>
-                    <!-- Must be a single top-level element -->
+                    <!-- 必须为单个顶层元素 -->
                     <xs:any namespace="##other" processContents="lax" />
                   </xs:sequence>
                 </xs:complexType>
               </xs:element>
 
-              <!-- optional flag indicating whether IHV security uses MS 1X settings (default false) -->
+              <!-- 可选标记，指示 IHV 安全设置是否使用 MS 1X 设置（默认 false） -->
               <xs:element name="useMSOneX" type="xs:boolean" minOccurs="0" />
 
-              <!-- extension point for other namespaces -->
+              <!-- 供其他命名空间使用的扩展点 -->
               <xs:any namespace="##other" processContents="lax" minOccurs="0" maxOccurs="unbounded" />
             </xs:sequence>
           </xs:complexType>
         </xs:element>
 
-        <!-- extension point for other namespaces -->
+        <!-- 供其他命名空间使用的扩展点 -->
         <xs:any namespace="##other" processContents="lax" minOccurs="0" maxOccurs="unbounded" />
       </xs:sequence>
     </xs:complexType>

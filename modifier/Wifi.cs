@@ -45,7 +45,7 @@ public class XmlWifiSettings : IProfileWifiSettings
     }
     catch (Exception e) when (e is XmlException or XmlSchemaException)
     {
-      throw new ConfigurationException($"WLAN profile XML is invalid: {e.Message}");
+      throw new ConfigurationException($"WLAN 配置文件 XML 无效：{e.Message}");
     }
   }
 
@@ -177,7 +177,7 @@ public record class ParameterizedWifiSettings(
               break;
             }
           default:
-            throw new NotImplementedException($"Authentication mode {Authentication} is not implemented.");
+            throw new NotImplementedException($"尚未实现身份验证模式 {Authentication}。");
         }
       }
 

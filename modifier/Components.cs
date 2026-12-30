@@ -33,11 +33,11 @@ class ComponentsModifier(ModifierContext context) : Modifier(context)
       }
       catch (XmlException)
       {
-        throw new ConfigurationException($"Your XML markup '{item.Value}' is not well-formed.");
+        throw new ConfigurationException($"你提供的 XML 片段 '{item.Value}' 格式不正确。");
       }
       if (newDoc.DocumentElement!.SelectNodesOrEmpty("//*[local-name()='settings' or local-name()='component']").Any())
       {
-        throw new ConfigurationException($"You must not include elements 'settings' or 'component' with your XML markup '{item.Value}'.");
+        throw new ConfigurationException($"XML 片段 '{item.Value}' 中不能包含 'settings' 或 'component' 元素。");
       }
       foreach (XmlNode node in newDoc.DocumentElement!.ChildNodes)
       {

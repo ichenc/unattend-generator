@@ -6,8 +6,8 @@ using System.IO;
 namespace Schneegans.Unattend;
 
 /// <summary>
-/// This file demonstrates how to use the generator as a stand-alone application. To run this code, change the project's 
-/// output type from ‘Class Library’ to ‘Console Application’ in Visual Studio.
+/// 本文件演示如何把该生成器作为独立应用程序使用。要运行这段代码，请在 Visual Studio 中
+/// 将项目的输出类型从“类库”改为“控制台应用程序”。
 /// </summary>
 class Example
 {

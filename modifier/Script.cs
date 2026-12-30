@@ -13,22 +13,22 @@ public enum ScriptType
 public enum ScriptPhase
 {
   /// <summary>
-  /// Script is to run in the system context, before user accounts are created.
+  /// 脚本在 system 上下文中运行，执行时机为创建用户账户之前。
   /// </summary>
   System,
 
   /// <summary>
-  /// Script is to run when the first user logs on.
+  /// 脚本在首位用户登录时运行。
   /// </summary>
   FirstLogon,
 
   /// <summary>
-  /// Script is to run whenever a user logs on for the first time.
+  /// 脚本在每位用户首次登录时运行。
   /// </summary>
   UserOnce,
 
   /// <summary>
-  /// Script is to modify the default user's registry hive.
+  /// 脚本用于修改默认用户的注册表配置单元。
   /// </summary>
   DefaultUser
 }
@@ -68,7 +68,7 @@ public class Script
   {
     if (!phase.GetAllowedTypes().Contains(type))
     {
-      throw new ConfigurationException($"Scripts in phase '{phase}' must not have type '{type}'.");
+      throw new ConfigurationException($"阶段 '{phase}' 不允许使用类型为 '{type}' 的脚本。");
     }
 
     Content = content;

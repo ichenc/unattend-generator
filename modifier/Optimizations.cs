@@ -181,7 +181,7 @@ class OptimizationsModifier(ModifierContext context) : Modifier(context)
           }
           catch (XmlException e)
           {
-            throw new ConfigurationException($"Taskbar XML is not well-formed: {e.Message}");
+            throw new ConfigurationException($"任务栏 XML 格式不正确：{e.Message}");
           }
           string path = EmbedXmlFile("TaskbarLayoutModification.xml", doc);
           SpecializeScript.Append($"""
@@ -616,7 +616,7 @@ class OptimizationsModifier(ModifierContext context) : Modifier(context)
           }
           catch
           {
-            throw new ConfigurationException($"The string '{settings.Json}' is not valid JSON.");
+            throw new ConfigurationException($"字符串 '{settings.Json}' 不是有效的 JSON。");
           }
           SetStartPins(settings.Json.Trim());
           break;
@@ -636,7 +636,7 @@ class OptimizationsModifier(ModifierContext context) : Modifier(context)
         }
         catch (XmlException e)
         {
-          throw new ConfigurationException($"Start menu XML is not well-formed: {e.Message}");
+          throw new ConfigurationException($"开始菜单 XML 格式不正确：{e.Message}");
         }
       }
 

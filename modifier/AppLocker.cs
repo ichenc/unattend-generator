@@ -30,7 +30,7 @@ class AppLockerModifier(ModifierContext context) : Modifier(context)
       }
       catch (Exception e) when (e is XmlException or XmlSchemaException)
       {
-        throw new ConfigurationException($"AppLocker policy XML is invalid: {e.Message}");
+        throw new ConfigurationException($"AppLocker 策略 XML 无效：{e.Message}");
       }
 
       string xmlFile = EmbedXmlFile("AppLockerPolicy.xml", policy);

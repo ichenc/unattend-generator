@@ -16,7 +16,7 @@ public class CustomComputerNameSettings : IComputerNameSettings
     [DoesNotReturn]
     void Throw()
     {
-      throw new ConfigurationException($"Computer name '{name}' is invalid.");
+      throw new ConfigurationException($"计算机名 '{name}' 无效。");
     }
 
     if (string.IsNullOrWhiteSpace(name))

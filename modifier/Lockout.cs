@@ -18,7 +18,7 @@ public class CustomLockoutSettings : ILockoutSettings
 
     if (LockoutWindow > LockoutDuration)
     {
-      throw new ConfigurationException($"Value of '{nameof(LockoutWindow)}' ({LockoutWindow}) must be less than or equal to value of '{nameof(LockoutDuration)}' ({LockoutDuration}).");
+      throw new ConfigurationException($"'{nameof(LockoutWindow)}' 的值（{LockoutWindow}）不能大于 '{nameof(LockoutDuration)}' 的值（{LockoutDuration}）。");
     }
   }
 

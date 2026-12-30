@@ -39,7 +39,7 @@ public class UnattendedAccountSettings : IAccountSettings
 
     if (collisions.Any())
     {
-      throw new ConfigurationException($"Account name(s) {string.Join(", ", collisions)} specified more than once.");
+      throw new ConfigurationException($"账户名 {string.Join(", ", collisions)} 被重复指定。");
     }
   }
 
@@ -63,7 +63,7 @@ public class UnattendedAccountSettings : IAccountSettings
       }
     }
 
-    throw new ConfigurationException("Must have at least one administrator account.");
+    throw new ConfigurationException("必须至少有一个管理员账户。");
   }
 }
 
@@ -108,7 +108,7 @@ public class Account
   {
     void Throw()
     {
-      throw new ConfigurationException($"Username '{Name}' is invalid.");
+      throw new ConfigurationException($"用户名 '{Name}' 无效。");
     }
 
     if (string.IsNullOrWhiteSpace(Name))
@@ -188,7 +188,7 @@ class UsersModifier(ModifierContext context) : Modifier(context)
       {
         if (string.Equals(account.Name, computer.ComputerName, StringComparison.OrdinalIgnoreCase))
         {
-          throw new ConfigurationException($"Account name '{account.Name}' must not be the same as the computer name.");
+          throw new ConfigurationException($"账户名 '{account.Name}' 不能与计算机名相同。");
         }
       }
     }

@@ -64,7 +64,7 @@ abstract class CommandConfig
   public abstract XmlElement CreateElement(XmlDocument doc, XmlNamespaceManager ns);
 
   /// <summary>
-  /// Inserts a command using this markup:
+  /// 按如下 XML 结构插入一条命令：
   /// <code>
   /// &lt;settings pass=&quot;windowsPE&quot;&gt;
   ///   &lt;component name=&quot;Microsoft-Windows-Setup&quot;&gt;
@@ -84,7 +84,7 @@ abstract class CommandConfig
   }
 
   /// <summary>
-  /// Inserts a command using this markup:
+  /// 按如下 XML 结构插入一条命令：
   /// <code>
   /// &lt;settings pass=&quot;specialize&quot;&gt;
   ///   &lt;component name=&quot;Microsoft-Windows-Deployment&quot;&gt;
@@ -104,7 +104,7 @@ abstract class CommandConfig
   }
 
   /// <summary>
-  /// Inserts a command using this markup:
+  /// 按如下 XML 结构插入一条命令：
   /// <code>
   /// &lt;settings pass=&quot;oobeSystem&quot;&gt;
   ///   &lt;component name=&quot;Microsoft-Windows-Shell-Setup&quot;&gt;
@@ -163,7 +163,7 @@ public class CommandBuilder(bool hidePowerShellWindows)
       const char quote = '"';
       if (value.Contains(quote))
       {
-        throw new ArgumentException($"PowerShell command '{value}' must not contain '{quote}'.");
+        throw new ArgumentException($"PowerShell 命令 '{value}' 不能包含字符 '{quote}'。");
       }
     }
     {
@@ -171,7 +171,7 @@ public class CommandBuilder(bool hidePowerShellWindows)
       const char brace = '}';
       if (!value.EndsWith(semicolon) && !value.EndsWith(brace))
       {
-        throw new ArgumentException($"PowerShell command '{value}' must end with either '{semicolon}' or '{brace}'.");
+        throw new ArgumentException($"PowerShell 命令 '{value}' 必须以 '{semicolon}' 或 '{brace}' 结尾。");
       }
     }
     return @$"powershell.exe -WindowStyle ""{(hidePowerShellWindows ? "Hidden" : "Normal")}"" -NoProfile -Command ""{value}""";
@@ -191,7 +191,7 @@ public class CommandBuilder(bool hidePowerShellWindows)
   {
     if (path.Any(char.IsWhiteSpace))
     {
-      throw new ArgumentException($"Path '{path}' must not contain whitespace characters.");
+      throw new ArgumentException($"路径 '{path}' 不能包含空白字符。");
     }
 
     const int maxLineLength = 255;
@@ -208,7 +208,7 @@ public class CommandBuilder(bool hidePowerShellWindows)
         {
           if (prev == null)
           {
-            throw new ConfigurationException($"Line '{current}' is too long. You need to add line breaks to your input to make it shorter.");
+            throw new ConfigurationException($"行 '{current}' 过长，请在输入中添加换行以缩短单行长度。");
           }
           else
           {
@@ -235,7 +235,7 @@ public class CommandBuilder(bool hidePowerShellWindows)
 }
 
 /// <summary>
-/// Safely transforms arbitrary strings to <c>echo</c> statements usable in a .cmd file.
+/// 安全地把任意字符串转换为可用于 .cmd 文件的 <c>echo</c> 语句。
 /// </summary>
 public static class EchoProcessor
 {
@@ -438,7 +438,7 @@ public record class Configuration(
 }
 
 /// <summary>
-/// Collects PowerShell commands that will be executed sequentially.
+/// 按顺序收集将要执行的 PowerShell 命令。
 /// </summary>
 public abstract class PowerShellSequence
 {
@@ -515,7 +515,7 @@ public abstract class PowerShellSequence
 }
 
 /// <summary>
-/// Collects PowerShell commands that will be run whenever a user logs on for the first time.
+/// 收集每位用户首次登录时都会执行的 PowerShell 命令。
 /// </summary>
 public class UserOnceSequence : PowerShellSequence
 {
@@ -525,7 +525,7 @@ public class UserOnceSequence : PowerShellSequence
 }
 
 /// <summary>
-/// Collects PowerShell commands that will be run when the first user logs on after Windows has been installed.
+/// 收集 Windows 安装完成后首位用户登录时执行的 PowerShell 命令。
 /// </summary>
 public class FirstLogonSequence : PowerShellSequence
 {
@@ -535,7 +535,7 @@ public class FirstLogonSequence : PowerShellSequence
 }
 
 /// <summary>
-/// Collects PowerShell commands that modify the default user's registry hive.
+/// 收集用于修改默认用户注册表配置单元（NTUSER.DAT）的 PowerShell 命令。
 /// </summary>
 public class DefaultUserSequence : PowerShellSequence
 {
@@ -545,7 +545,7 @@ public class DefaultUserSequence : PowerShellSequence
 }
 
 /// <summary>
-/// Collects PowerShell commands that run in the system context, before user accounts are created.
+/// 收集在 system 上下文、创建用户账户之前执行的 PowerShell 命令。
 /// </summary>
 public class SpecializeSequence : PowerShellSequence
 {
@@ -635,7 +635,7 @@ public class Component(
   {
     if (!Pattern.IsMatch(id))
     {
-      throw new ArgumentException($"ID '{id}' contains illegal characters.", nameof(id));
+      throw new ArgumentException($"ID '{id}' 包含非法字符。", nameof(id));
     }
     return id;
   }
@@ -1006,7 +1006,7 @@ public class UnattendGenerator
     {
       if (group.Count() != 1)
       {
-        throw new ArgumentException($"'{group.Key}' occurs more than once.");
+        throw new ArgumentException($"'{group.Key}' 出现了多次。");
       }
     });
   }
@@ -1047,7 +1047,7 @@ public class UnattendGenerator
     }
     else
     {
-      throw new ConfigurationException($"Could not find an element of type '{nameof(T)}' with key '{key}'.");
+      throw new ConfigurationException($"找不到键为 '{key}' 的 '{nameof(T)}' 元素。");
     }
   }
 
@@ -1152,8 +1152,8 @@ public class UnattendGenerator
   }
 
   /// <summary>
-  /// Serializes an <c>autounattend.xml</c> document such that it can be reliably processed. Windows Setup expects 
-  /// the document to have an <c>encoding="utf-8"</c> encoding declaration, but actually only supports ASCII characters.
+  /// 将 <c>autounattend.xml</c> 文档序列化为可被可靠处理的字节。Windows 安装程序要求文档带有
+  /// <c>encoding="utf-8"</c> 编码声明，但实际上只支持 ASCII 字符。
   /// </summary>
   public static byte[] Serialize(XmlDocument doc)
   {

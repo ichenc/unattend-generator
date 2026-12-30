@@ -24,7 +24,7 @@ public class ProductKey
     }
     else
     {
-      throw new ConfigurationException($"Product key '{value}' is ill-formed.");
+      throw new ConfigurationException($"产品密钥 '{value}' 格式无效。");
     }
   }
 

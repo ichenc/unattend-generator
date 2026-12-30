@@ -12,7 +12,7 @@ internal static class Util
   internal static MemoryStream LoadFromResource(string name)
   {
     Type type = typeof(Util);
-    using var stream = type.Assembly.GetManifestResourceStream(type, "resource." + name) ?? throw new ArgumentException($"Resource '{name}' not found.");
+    using var stream = type.Assembly.GetManifestResourceStream(type, "resource." + name) ?? throw new ArgumentException($"找不到资源 '{name}'。");
     var mstr = new MemoryStream();
     stream.CopyTo(mstr);
     mstr.Seek(0, SeekOrigin.Begin);
@@ -57,7 +57,7 @@ internal static class Util
       string actual = doc.DocumentElement!.NamespaceURI;
       if (expected != actual)
       {
-        throw new XmlSchemaValidationException($"Namespace URI of root element must be '{expected}', but was '{actual}'.");
+        throw new XmlSchemaValidationException($"根元素的命名空间 URI 应为 '{expected}'，实际为 '{actual}'。");
       }
     }
     var settings = new XmlReaderSettings()

@@ -66,7 +66,7 @@
     <xs:sequence>
       <xs:element name="ThresholdExtensions" type="ThresholdCollectionExtensionsType" minOccurs="1" maxOccurs="1">
         <!-- -->
-        <!-- Because of the way schema validation works, ThresholdExtensions must be present if RuleCollectionExtensions is present. Otherwise it could be ambiguous whether a ThresholdExtensions element matched the explicit element, or the xs:any element. As new extensions are invented in subsequent releases, they can follow the same model. -->
+        <!-- 受架构校验机制所限，只要存在 RuleCollectionExtensions 就必须同时出现 ThresholdExtensions，否则无法区分 ThresholdExtensions 元素匹配的是显式声明还是 xs:any。后续版本新增扩展时也应遵循同样的方式。 -->
         <!-- -->
       </xs:element>
       <xs:element name="RedstoneExtensions" type="RedstoneCollectionExtensionsType" minOccurs="1" maxOccurs="1" />
@@ -428,7 +428,7 @@
     <xs:attribute name="Id" type="GuidType" />
   </xs:complexType>
   <!-- -->
-  <!-- Generic Types... -->
+  <!-- 通用类型…… -->
   <!-- -->
   <!-- -->
   <!-- Boolean-Type -->

@@ -1,6 +1,6 @@
-# This file demonstrates how to use the library in PowerShell 7.4.x.
-# Download a recent build artifact from GitHub and unzip it, or build the library yourself in Visual Studio.
-# Note that you cannot use this library in Windows PowerShell 5.x.
+# 本文件演示如何在 PowerShell 7.4.x 中使用该库。
+# 请从 GitHub 下载最近的构建产物并解压，或在 Visual Studio 中自行编译该库。
+# 注意：Windows PowerShell 5.x 无法使用此库。
 
 using namespace Schneegans.Unattend;
 Import-Module -Name "${env:USERPROFILE}\Downloads\net8.0\UnattendGenerator.dll";

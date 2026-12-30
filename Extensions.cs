@@ -10,12 +10,12 @@ public static class Extensions
 {
   public static XmlNode SelectSingleNodeOrThrow(this XmlNode node, string xpath, XmlNamespaceManager nsmgr)
   {
-    return node.SelectSingleNode(xpath, nsmgr) ?? throw new NullReferenceException($"No node matches XPath '{xpath}'.");
+    return node.SelectSingleNode(xpath, nsmgr) ?? throw new NullReferenceException($"没有节点匹配 XPath '{xpath}'。");
   }
 
   public static XmlNode SelectSingleNodeOrThrow(this XmlNode node, string xpath)
   {
-    return node.SelectSingleNode(xpath) ?? throw new NullReferenceException($"No node matches XPath '{xpath}'.");
+    return node.SelectSingleNode(xpath) ?? throw new NullReferenceException($"没有节点匹配 XPath '{xpath}'。");
   }
 
   public static IEnumerable<XmlNode> SelectNodesOrEmpty(this XmlNode node, string xpath)

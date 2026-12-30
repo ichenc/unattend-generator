@@ -9,7 +9,7 @@ public static class Validation
   {
     if (property == null)
     {
-      throw new ConfigurationException($"Parameter '{field}' must be set.");
+      throw new ConfigurationException($"必须设置参数 '{field}'。");
     }
     else
     {
@@ -21,7 +21,7 @@ public static class Validation
   {
     if (string.IsNullOrEmpty(property))
     {
-      throw new ConfigurationException($"Parameter '{field}' must be set.");
+      throw new ConfigurationException($"必须设置参数 '{field}'。");
     }
     else
     {
@@ -38,14 +38,14 @@ public static class Validation
     {
       if (property < min)
       {
-        throw new ConfigurationException($"Value of parameter '{field}' must not be less than {min}, but was {property}.");
+        throw new ConfigurationException($"参数 '{field}' 的值不能小于 {min}，实际为 {property}。");
       }
     }
     if (max.HasValue)
     {
       if (property > max)
       {
-        throw new ConfigurationException($"Value of parameter '{field}' must not be greater than {max}, but was {property}.");
+        throw new ConfigurationException($"参数 '{field}' 的值不能大于 {max}，实际为 {property}。");
       }
     }
 

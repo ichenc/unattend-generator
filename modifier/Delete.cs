@@ -13,7 +13,7 @@ class DeleteModifier(ModifierContext context) : Modifier(context)
     {
       if (settings.AutoLogonSettings is NoneAutoLogonSettings)
       {
-        throw new ConfigurationException("To delete sensitive files, you must let Windows log on to an administrator account.");
+        throw new ConfigurationException("若要删除敏感文件，必须让 Windows 登录到管理员账户。");
       }
     }
 

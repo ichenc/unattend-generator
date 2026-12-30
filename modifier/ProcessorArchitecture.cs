@@ -12,7 +12,7 @@ class ProcessorArchitectureModifier(ModifierContext context) : Modifier(context)
       var archs = Configuration.ProcessorArchitectures.GetEnumerator();
       if (!archs.MoveNext())
       {
-        throw new ConfigurationException("At least one processor architecture must be selected.");
+        throw new ConfigurationException("至少必须选择一种处理器架构。");
       }
 
       void SetAttribute(XmlElement element)
