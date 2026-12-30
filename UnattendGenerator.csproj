@@ -9,6 +9,13 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- 中文版网页生成器是独立项目，不参与本类库的编译 -->
+    <Compile Remove="zh-web\**" />
+    <EmbeddedResource Remove="zh-web\**" />
+    <None Remove="zh-web\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Remove="resource\AppLocker.xsd" />
     <None Remove="resource\ComputerNamePrompt.ps1" />
     <None Remove="resource\DesktopIcon.json" />

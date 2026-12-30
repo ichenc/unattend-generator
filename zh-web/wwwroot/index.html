@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Windows 无人值守安装应答文件生成器（中文版）</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div>
+      <h1>Windows 无人值守安装应答文件生成器</h1>
+      <p class="sub">本地中文版 · 全部界面与提示均为中文 · 调用 <code>UnattendGenerator</code> 库生成 <code>autounattend.xml</code></p>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" class="btn" data-preset="minimal">预设：精简</button>
+      <button type="button" class="btn" data-preset="local">预设：单个本地账户</button>
+      <button type="button" class="btn" data-preset="privacy">预设：隐私优化</button>
+      <button type="button" class="btn btn-primary" id="generate">生成 autounattend.xml</button>
+    </div>
+  </div>
+</header>
+
+<main class="layout">
+  <form id="form" class="form">
+
+    <!-- ① 语言与区域 -->
+    <details open>
+      <summary>① 语言与区域</summary>
+      <p class="hint">决定安装界面语言、区域格式、键盘布局与地理位置。“显示语言”必须与你的 Windows ISO 镜像语言一致，否则会回退到镜像语言。</p>
+      <div class="grid">
+        <label class="field">
+          <span>Windows 显示语言</span>
+          <select id="displayLanguage"></select>
+        </label>
+        <label class="field">
+          <span>区域（系统/用户区域格式）</span>
+          <select id="locale" size="1"></select>
+        </label>
+        <label class="field">
+          <span>键盘布局</span>
+          <select id="keyboard"></select>
+        </label>
+        <label class="field">
+          <span>地理位置（用于天气、商店等）</span>
+          <select id="geoLocation"></select>
+        </label>
+      </div>
+      <details class="sub">
+        <summary>次要/第三语言（可选）</summary>
+        <div class="grid">
+          <label class="field"><span>次要语言区域</span><select id="secondaryLocale"></select></label>
+          <label class="field"><span>次要键盘布局</span><select id="secondaryKeyboard"></select></label>
+          <label class="field"><span>第三语言区域</span><select id="tertiaryLocale"></select></label>
+          <label class="field"><span>第三键盘布局</span><select id="tertiaryKeyboard"></select></label>
+        </div>
+      </details>
+      <label class="field"><span>时区</span><select id="timeZone"></select></label>
+    </details>
+
+    <!-- ② 用户账户 -->
+    <details open>
+      <summary>② 用户账户与登录</summary>
+      <p class="hint">可选择让安装程序弹出微软账户/本地账户界面，或直接预置一个本地管理员账户。</p>
+      <div class="radios">
+        <label><input type="radio" name="accountMode" value="microsoft" checked /> 安装时由用户登录微软账户</label>
+        <label><input type="radio" name="accountMode" value="local" /> 安装时由用户创建本地账户</label>
+        <label><input type="radio" name="accountMode" value="unattended" /> 预置本地管理员账户（无人值守）</label>
+      </div>
+      <div class="grid" id="accountFields" hidden>
+        <label class="field"><span>账户名（≤20 个字符）</span><input type="text" id="accountName" placeholder="例如 user" /></label>
+        <label class="field"><span>显示名称</span><input type="text" id="accountDisplayName" placeholder="留空则与账户名相同" /></label>
+        <label class="field"><span>密码</span><input type="text" id="accountPassword" placeholder="可留空" /></label>
+      </div>
+      <div class="radios" id="autoLogonFields" hidden>
+        <span class="label">自动登录：</span>
+        <label><input type="radio" name="autoLogon" value="none" checked /> 不自动登录</label>
+        <label><input type="radio" name="autoLogon" value="builtin" /> 使用内置 Administrator 账户</label>
+        <label><input type="radio" name="autoLogon" value="own" /> 使用上面创建的账户</label>
+      </div>
+    </details>
+
+    <!-- ③ 计算机名 -->
+    <details>
+      <summary>③ 计算机名</summary>
+      <div class="radios">
+        <label><input type="radio" name="computerNameMode" value="random" checked /> 随机生成</label>
+        <label><input type="radio" name="computerNameMode" value="custom" /> 自定义</label>
+        <label><input type="radio" name="computerNameMode" value="prompt" /> 安装时弹窗询问</label>
+      </div>
+      <label class="field"><span>自定义计算机名（≤15 个字符，不能全为数字）</span><input type="text" id="computerName" placeholder="例如 PC-01" /></label>
+    </details>
+
+    <!-- ④ 密码与锁定 -->
+    <details>
+      <summary>④ 密码有效期与账户锁定</summary>
+      <div class="grid">
+        <div class="field">
+          <span>密码有效期</span>
+          <select id="passwordMode">
+            <option value="default">系统默认（42 天）</option>
+            <option value="unlimited">永不过期</option>
+            <option value="custom">自定义天数</option>
+          </select>
+        </div>
+        <label class="field"><span>自定义天数</span><input type="number" id="passwordMaxAge" value="42" min="1" max="999" /></label>
+      </div>
+      <div class="grid">
+        <div class="field">
+          <span>账户锁定策略</span>
+          <select id="lockoutMode">
+            <option value="default">系统默认</option>
+            <option value="disabled">关闭锁定</option>
+            <option value="custom">自定义</option>
+          </select>
+        </div>
+        <label class="field"><span>锁定阈值（次）</span><input type="number" id="lockoutThreshold" value="0" min="0" max="999" /></label>
+        <label class="field"><span>锁定时长（分钟）</span><input type="number" id="lockoutDuration" value="30" min="1" max="99999" /></label>
+        <label class="field"><span>计数窗口（分钟）</span><input type="number" id="lockoutWindow" value="30" min="1" max="99999" /></label>
+      </div>
+    </details>
+
+    <!-- ⑤ 安全 -->
+    <details>
+      <summary>⑤ 隐私与安全</summary>
+      <div class="checks">
+        <label><input type="checkbox" id="secBypassRequirements" checked /> 绕过 Windows 11 硬件要求检查（TPM/内存/安全启动）</label>
+        <label><input type="checkbox" id="secBypassNetwork" /> 跳过联网检查（BypassNRO）</label>
+        <label><input type="checkbox" id="secDisableUac" /> 关闭 UAC 用户账户控制</label>
+        <label><input type="checkbox" id="secDisableSmartScreen" /> 关闭 SmartScreen 智能屏幕</label>
+        <label><input type="checkbox" id="secDisableSac" /> 关闭 Defender 安全中心的通知提示</label>
+        <label><input type="checkbox" id="secDisableCoreIsolation" /> 关闭内存完整性（核心隔离）</label>
+        <label><input type="checkbox" id="secPreventDeviceEncryption" /> 禁止自动设备加密</label>
+        <label><input type="checkbox" id="secEnableLongPaths" /> 启用长路径支持</label>
+        <label><input type="checkbox" id="secEnableRemoteDesktop" /> 启用远程桌面</label>
+        <label><input type="checkbox" id="secAllowPowerShellScripts" /> 允许本地 PowerShell 脚本运行</label>
+        <label><input type="checkbox" id="secPreventAutomaticReboot" /> 防止系统自动重启</label>
+        <label><input type="checkbox" id="secDisableAutomaticRestartSignOn" /> 关闭「重启后自动登录」</label>
+        <label><input type="checkbox" id="secHardenSystemDriveAcl" /> 加固系统盘访问控制（ACL）</label>
+        <label><input type="checkbox" id="secPreventDeviceApps" /> 禁止设备应用程序安装</label>
+        <label><input type="checkbox" id="secDisableWpbt" /> 关闭 Windows 预启动安全技术</label>
+      </div>
+      <label class="field"><span>AppLocker 策略 XML（可选）</span><textarea id="secAppLockerXml" rows="4" placeholder="粘贴 AppLocker 策略 XML，留空表示不配置"></textarea></label>
+    </details>
+
+    <!-- ⑥ 界面 -->
+    <details>
+      <summary>⑥ 界面、任务栏与资源管理器</summary>
+      <div class="grid">
+        <label class="field">
+          <span>任务栏搜索框样式</span>
+          <select id="optTaskbarSearch">
+            <option value="Box">搜索框（默认）</option>
+            <option value="Icon">仅图标</option>
+            <option value="Label">图标 + 文字</option>
+            <option value="Hide">隐藏</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>隐藏文件</span>
+          <select id="optHideFiles">
+            <option value="none">不隐藏</option>
+            <option value="hidden">隐藏隐藏文件</option>
+            <option value="hiddenSystem">隐藏受保护的操作系统文件</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>视觉效果</span>
+          <select id="optEffects">
+            <option value="default">系统默认</option>
+            <option value="performance">最佳性能</option>
+            <option value="appearance">最佳外观</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>粘滞键</span>
+          <select id="optStickyKeys">
+            <option value="default">系统默认</option>
+            <option value="off">关闭</option>
+          </select>
+        </label>
+      </div>
+      <div class="checks">
+        <label><input type="checkbox" id="optLeftTaskbar" /> 任务栏左对齐</label>
+        <label><input type="checkbox" id="optHideTaskViewButton" /> 隐藏任务视图按钮</label>
+        <label><input type="checkbox" id="optShowFileExtensions" /> 显示文件扩展名</label>
+        <label><input type="checkbox" id="optShowAllTrayIcons" /> 显示所有托盘图标</label>
+        <label><input type="checkbox" id="optClassicContextMenu" /> 使用经典右键菜单</label>
+        <label><input type="checkbox" id="optDisablePointerPrecision" /> 禁用鼠标指针精确度</label>
+        <label><input type="checkbox" id="optShowEndTask" /> 显示任务管理器「结束任务」按钮</label>
+        <label><input type="checkbox" id="optHideInfoTip" /> 隐藏提示信息</label>
+        <label><input type="checkbox" id="optDeleteWindowsOld" /> 删除 Windows.old 目录</label>
+        <label><input type="checkbox" id="optDisableLastAccess" /> 关闭最后访问时间更新</label>
+        <label><input type="checkbox" id="optDeleteJunctions" /> 删除目录联接点</label>
+        <label><input type="checkbox" id="optLaunchToThisPC" /> 文件资源管理器默认打开「此电脑」</label>
+        <label><input type="checkbox" id="optHideEdgeFre" /> 隐藏 Edge 免费版推广</label>
+        <label><input type="checkbox" id="optDisableEdgeStartupBoost" /> 禁用 Edge 启动增强</label>
+        <label><input type="checkbox" id="optMakeEdgeUninstallable" /> 使 Edge 无法被卸载</label>
+        <label><input type="checkbox" id="optDeleteEdgeDesktopIcon" /> 删除 Edge 桌面快捷方式</label>
+        <label><input type="checkbox" id="optEnableProcessAudit" /> 开启进程创建审计（记录命令行）</label>
+        <label><input type="checkbox" id="optVBoxGuestAdditions" /> 安装 VirtualBox 增强功能</label>
+        <label><input type="checkbox" id="optVMwareTools" /> 安装 VMware Tools</label>
+        <label><input type="checkbox" id="optVirtIoGuestTools" /> 安装 VirtIO 驱动</label>
+        <label><input type="checkbox" id="optParallelsTools" /> 安装 Parallels Tools</label>
+      </div>
+    </details>
+
+    <!-- ⑦ 个性化 -->
+    <details>
+      <summary>⑦ 个性化（主题色与壁纸）</summary>
+      <div class="grid">
+        <label class="field">
+          <span>主题色</span>
+          <select id="optColorMode">
+            <option value="default">保持系统默认</option>
+            <option value="custom">自定义</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>系统主题</span>
+          <select id="optSystemTheme"><option value="dark">深色</option><option value="light">浅色</option></select>
+        </label>
+        <label class="field">
+          <span>应用主题</span>
+          <select id="optAppsTheme"><option value="dark">深色</option><option value="light">浅色</option></select>
+        </label>
+        <label class="field"><span>强调色（十六进制，如 #0078D4）</span><input type="text" id="optAccentColor" value="#0078D4" /></label>
+        <label class="field">
+          <span>壁纸</span>
+          <select id="optWallpaperMode">
+            <option value="default">保持默认</option>
+            <option value="solid">纯色壁纸</option>
+          </select>
+        </label>
+        <label class="field"><span>壁纸颜色</span><input type="text" id="optWallpaperColor" value="#1F1F1F" /></label>
+      </div>
+      <div class="checks">
+        <label><input type="checkbox" id="optEnableTransparency" /> 启用透明效果</label>
+        <label><input type="checkbox" id="optAccentOnStart" /> 开始菜单使用强调色</label>
+        <label><input type="checkbox" id="optAccentOnBorders" /> 窗口边框使用强调色</label>
+      </div>
+    </details>
+
+    <!-- ⑧ 无线网络 -->
+    <details>
+      <summary>⑧ 无线网络</summary>
+      <div class="checks"><label><input type="checkbox" id="wifiEnabled" /> 安装时自动连接指定 Wi-Fi</label></div>
+      <div class="grid">
+        <label class="field"><span>网络名称（SSID）</span><input type="text" id="wifiSsid" placeholder="MyNetwork" /></label>
+        <label class="field"><span>密码（留空表示开放网络）</span><input type="text" id="wifiPassword" /></label>
+        <label class="checks-inline"><input type="checkbox" id="wifiAutoConnect" checked /> 自动连接</label>
+      </div>
+    </details>
+
+    <!-- ⑨ 磁盘与安装 -->
+    <details>
+      <summary>⑨ 磁盘分区与 Windows 安装（PE 阶段）</summary>
+      <p class="hint">「默认模式」由 Windows 安装程序自行分区；「自定义 pe.cmd 模式」会生成脚本接管 PE 阶段的分区、镜像安装与驱动注入。</p>
+      <div class="radios">
+        <label><input type="radio" name="diskMode" value="default" checked /> 默认模式（由 setup.exe 分区）</label>
+        <label><input type="radio" name="diskMode" value="generate" /> 自定义 pe.cmd 脚本模式</label>
+      </div>
+      <div class="grid">
+        <label class="field">
+          <span>分区布局</span>
+          <select id="diskPartitionLayout">
+            <option value="GPT">GPT（推荐，UEFI 安全启动友好）</option>
+            <option value="MBR">MBR（传统 BIOS）</option>
+            <option value="Automatic">自动（由脚本判断固件模式）</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>恢复分区</span>
+          <select id="diskRecoveryMode">
+            <option value="partition">创建独立恢复分区</option>
+            <option value="none">不创建（删除 winre.wim）</option>
+          </select>
+        </label>
+        <label class="field"><span>系统分区大小（MB）</span><input type="number" id="diskSystemSize" value="300" min="100" /></label>
+        <label class="field"><span>恢复分区大小（MB）</span><input type="number" id="diskRecoverySize" value="1000" min="0" /></label>
+        <label class="field">
+          <span>目标磁盘</span>
+          <select id="diskTargetMode">
+            <option value="interactive">安装时手动选择</option>
+            <option value="fixed">固定第 N 块磁盘</option>
+            <option value="generated">按容量自动匹配</option>
+          </select>
+        </label>
+        <label class="field"><span>磁盘序号（从 0 开始）</span><input type="number" id="diskTargetIndex" value="0" min="0" /></label>
+        <label class="field"><span>最小容量（GiB）</span><input type="number" id="diskMinSize" value="100" min="0" /></label>
+        <label class="field"><span>最大容量（GiB）</span><input type="number" id="diskMaxSize" value="4000" min="0" /></label>
+        <label class="field">
+          <span>安装来源</span>
+          <select id="diskInstallFrom">
+            <option value="interactive">安装时手动选择版本</option>
+            <option value="edition">按版本（Edition）</option>
+            <option value="index">按镜像索引</option>
+          </select>
+        </label>
+        <label class="field"><span>Windows 版本</span><select id="diskEdition"></select></label>
+        <label class="field"><span>镜像索引</span><input type="number" id="diskInstallIndex" value="0" min="0" /></label>
+      </div>
+      <div class="checks">
+        <label><input type="checkbox" id="diskCompactOs" /> 压缩系统以节省空间（CompactOS）</label>
+        <label><input type="checkbox" id="diskSkipIntegrityCheck" /> 跳过映像完整性检查</label>
+        <label><input type="checkbox" id="diskDisable8Dot3" /> 禁用 8.3 短文件名</label>
+        <label><input type="checkbox" id="diskPauseBeforeFormatting" /> 格式化前暂停，便于观察</label>
+        <label><input type="checkbox" id="diskPauseBeforeReboot" /> 重启前暂停</label>
+        <label><input type="checkbox" id="diskDisableDefender" /> 在 PE 阶段禁用 Defender</label>
+        <label><input type="checkbox" id="diskUseConfigurationSet" /> 使用 Windows 安装配置集（ConfigurationSet）</label>
+        <label><input type="checkbox" id="diskAssertNoPartitions" /> 要求目标磁盘没有分区</label>
+      </div>
+    </details>
+
+    <!-- ⑩ 预装软件清理 -->
+    <details>
+      <summary>⑩ 清理预装应用</summary>
+      <p class="hint">勾选要移除的预装应用（Appx 包、可选功能与相关注册表项）。</p>
+      <input type="search" id="bloatwareSearch" placeholder="搜索应用名称…" />
+      <div class="checks bloatware" id="bloatwareList"></div>
+    </details>
+
+    <!-- ⑪ 版本与密钥 -->
+    <details>
+      <summary>⑪ Windows 版本与产品密钥</summary>
+      <div class="grid">
+        <label class="field">
+          <span>版本来源</span>
+          <select id="editionMode">
+            <option value="interactive">安装时由用户选择版本</option>
+            <option value="edition">指定版本</option>
+            <option value="custom">指定版本 + 自定义密钥</option>
+          </select>
+        </label>
+        <label class="field"><span>Windows 版本</span><select id="editionSelect"></select></label>
+        <label class="field"><span>产品密钥</span><input type="text" id="productKey" placeholder="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX" /></label>
+      </div>
+    </details>
+
+    <!-- ⑫ 自定义脚本 -->
+    <details>
+      <summary>⑫ 自定义脚本</summary>
+      <p class="hint">脚本会被写入 <code>C:\Windows\Setup\Scripts</code> 并在指定阶段执行。</p>
+      <div id="scriptList"></div>
+      <button type="button" class="btn" id="addScript">添加脚本</button>
+    </details>
+
+    <!-- ⑬ 自定义 XML 组件 -->
+    <details>
+      <summary>⑬ 自定义 XML 组件</summary>
+      <p class="hint">直接向应答文件注入原始 XML 片段，用于高级场景。</p>
+      <div id="componentList"></div>
+      <button type="button" class="btn" id="addComponent">添加组件</button>
+    </details>
+
+    <!-- ⑭ 处理器架构 -->
+    <details>
+      <summary>⑭ 处理器架构</summary>
+      <div class="checks">
+        <label><input type="checkbox" name="arch" value="amd64" checked /> amd64（x64 桌面/笔记本）</label>
+        <label><input type="checkbox" name="arch" value="arm64" /> arm64（ARM 设备）</label>
+        <label><input type="checkbox" name="arch" value="x86" /> x86（32 位）</label>
+      </div>
+    </details>
+
+    <!-- ⑮ 其他 -->
+    <details>
+      <summary>⑮ 其他选项</summary>
+      <div class="checks">
+        <label><input type="checkbox" id="useNarrator" /> 安装时启用讲述人（无障碍）</label>
+        <label><input type="checkbox" id="hidePowerShellWindows" /> 隐藏执行脚本时的 PowerShell 窗口</label>
+        <label><input type="checkbox" id="keepSensitiveFiles" /> 保留安装过程中生成的敏感文件（unattend.xml 等）</label>
+      </div>
+    </details>
+  </form>
+
+  <aside class="side">
+    <div class="panel">
+      <h2>生成结果</h2>
+      <div id="status" class="status">填写左侧选项后点击右上角「生成 autounattend.xml」。</div>
+      <ul id="summary" class="summary"></ul>
+      <a id="download" class="btn btn-primary download" hidden download="autounattend.xml">下载 autounattend.xml</a>
+      <details class="preview-box">
+        <summary>查看生成的 XML</summary>
+        <pre id="preview" class="preview"></pre>
+      </details>
+    </div>
+    <div class="panel tips">
+      <h2>怎么用生成的应答文件</h2>
+      <ol>
+        <li>把下载得到的 <code>autounattend.xml</code> 放到<strong>安装 U 盘根目录</strong>（或虚拟机挂载的 ISO 根目录）。</li>
+        <li>确认 U 盘里是 <code>install.wim</code> / <code>install.esd</code> / <code>install.swm</code> 等安装源文件。</li>
+        <li>从 U 盘启动安装程序，安装过程将完全自动进行。</li>
+        <li>如果使用「自定义 pe.cmd 脚本模式」，需要额外把 <code>$WinPEDriver$</code> 驱动目录放在 U 盘根目录。</li>
+      </ol>
+      <p class="hint">提示：应答文件以 ASCII 保存，中文仅存在于界面与注释中，不会写入生成的 XML。</p>
+    </div>
+  </aside>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

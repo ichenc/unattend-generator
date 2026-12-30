@@ -30,6 +30,21 @@ byte[] bytes = UnattendGenerator.Serialize(xml); // 写出为 autounattend.xml
 | `resource/*.xsd` | 用于校验输入与生成结果的 XML 架构定义 |
 | `Example.cs` / `Example.ps1` | 独立调用示例 |
 
+## 中文版网页生成器（`zh-web/`）
+
+除了库本身，本仓库还附带一个**界面全中文**的本地网页生成器，功能与 [schneegans.de 在线生成器](https://schneegans.de/windows/unattend-generator/) 一致：
+
+- 15 个中文分区，覆盖语言区域、账户、安全、优化、个性化、磁盘分区与安装、预装应用清理等全部常用选项；
+- 错误提示同样是中文（例如「计算机名 'xxx' 无效」）；
+- 直接调用本仓库的 `UnattendGenerator` 库生成 `autounattend.xml`。
+
+```bash
+cd zh-web
+dotnet run -p:TargetFrameworks=net10.0     # 然后打开 http://127.0.0.1:5180
+```
+
+详细说明见 [`zh-web/README.md`](zh-web/README.md)。
+
 ## 一个重要的技术约束
 
 `UnattendGenerator.Serialize()` 会把最终的 `autounattend.xml` 以 **ASCII** 编码写出（尽管 XML 声明为 `utf-8`），因为 Windows 安装程序实际只可靠支持 ASCII 字符。因此：
